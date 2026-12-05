@@ -46,7 +46,27 @@ def mostrar_tablero(tablero, filas, columnas): # numeros de las columnas
             print(tablero[i][j].ljust(3), end="")
         print()
 
+# definicion de leer casilla
+def leer_casilla(filas, columnas):
+    while True:
+        casilla = input("seleccione una casilla (ejemplo: A1): ").upper()
+        if len(casilla) >= 2 and len(casilla) <= 3 and casilla[0] in LETRAS and casilla[1:].isdigit():
+            letra = casilla[0]
+            numero = casilla[1:]
+            posicion_letra = LETRAS.index(letra)
+            posicion_numero = int(numero) - 1
+            if posicion_letra < filas and posicion_numero >= 0 and posicion_numero < columnas:
+                return posicion_letra, posicion_numero
+            else:
+                print("Casilla no válida, intenta de nuevo.")
+        else:
+            print("Casilla no válida, intenta de nuevo.")
+
+    
+
+
 # Programa principal
 filas, columnas, minas = elegir_dificultad()   # el jugador elige
 tablero = crear_tablero(filas, columnas)       # se arma del tamaño elegido
 mostrar_tablero(tablero, filas, columnas)      # se imprime
+casilla = leer_casilla(filas, columnas)        # se lee la casilla elegida
