@@ -1,8 +1,12 @@
+# Datos del codigo
 DIFICULTADES = {
     "1": ("Fácil",   8, 10,  10),
     "2": ("Medio",   14, 18, 40),
     "3": ("Difícil", 20, 24, 99),
 }
+LETRAS = "ABCDEFGHIJKLMNOPQRST" # una letra por cada fila 20 (maxima dificultad)
+
+# Menú de selección de dificultades
 def elegir_dificultad():
     print("MENU BUSCAMINAS")
     print("Elige la dificultad:")
@@ -16,3 +20,33 @@ def elegir_dificultad():
             return filas, columnas, minas
         print("Opción no válida, intenta de nuevo.")
 
+# Definiciones del juego (tablero, minas, musica, aletoriedad)
+
+# Definición del tablero
+def crear_tablero(filas, columnas): #crea el tablero
+    tablero = []
+    for i in range(filas):
+        fila = []
+        for j in range(columnas):
+            fila.append("#")
+        tablero.append(fila)
+    return tablero
+
+
+def mostrar_tablero(tablero, filas, columnas): # numeros de las columnas
+    print("    ", end="")
+    for j in range(columnas):
+        print(str(j + 1).ljust(3), end="")
+    print()
+
+    # cada fila con su letra al inicio
+    for i in range(filas):
+        print(LETRAS[i] + "   ", end="")
+        for j in range(columnas):
+            print(tablero[i][j].ljust(3), end="")
+        print()
+
+# Programa principal
+filas, columnas, minas = elegir_dificultad()   # el jugador elige
+tablero = crear_tablero(filas, columnas)       # se arma del tamaño elegido
+mostrar_tablero(tablero, filas, columnas)      # se imprime
