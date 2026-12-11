@@ -164,6 +164,10 @@ while True:
 
     else:
 
+
+        descubir_casilla(
+        tablero, tablero_minas, filas, columnas, x, y)
+
         numero = contar_minas(
             tablero_minas, filas, columnas, x, y
         )
