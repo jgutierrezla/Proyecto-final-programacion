@@ -126,30 +126,52 @@ def descubir_casilla(tablero, tablero_minas, filas, columnas, x, y):
                     if tablero[i][j]=="#":
                         descubir_casilla(tablero, tablero_minas, filas, columnas, i, j)
 
-
-                     
-
+                 
+# va a aparecer el menu de dificultad y el usuario va a elegir una dificultad y se van a crear los tableros
 filas, columnas, minas = elegir_dificultad()
 
 tablero = crear_tablero(filas, columnas)
 
 tablero_minas = colocar_minas(filas, columnas, minas)
 
-mostrar_tablero(tablero, filas, columnas)
+# este while True es el bucle principal del juego, donde se muestra el tablero,
+# se lee la casilla seleccionada por el usuario y se verifica si hay una mina o no. 
+# Si hay una mina, se termina el juego y se muestra el tablero final con todas las minas descubiertas "X".
+# Si no hay una mina, se cuenta el número de minas cercanas y se actualiza el tablero con ese número.
 
-x, y = leer_casilla(filas, columnas)
+while True:
 
-if tablero_minas[x][y] == "M":
-
-    print("¡BOOM! Encontraste una mina.")
-
-else:
-    numero = contar_minas(tablero_minas, filas, columnas, x, y)
-
-    tablero[x][y] = str(numero)
-
-    print("\nTablero actualizado:")
     mostrar_tablero(tablero, filas, columnas)
 
-    print("Minas cercanas:", numero)
+    x, y = leer_casilla(filas, columnas)
+
+    if tablero_minas[x][y] == "M":
+
+        print("¡BOOM! Encontraste una mina.")
+
+        for i in range(filas):
+
+            for j in range(columnas):
+
+                if tablero_minas[i][j] == "M":
+                    tablero[i][j] = "X"
+
+
+        print("\nTablero final:")
+        mostrar_tablero(tablero, filas, columnas)
+
+        break
+
+    else:
+
+        numero = contar_minas(
+            tablero_minas, filas, columnas, x, y
+        )
+
+        tablero[x][y] = str(numero)
+
+        print("\nTablero actualizado:")
+        mostrar_tablero(tablero, filas, columnas)
+
+        print("Minas cercanas:", numero)
 
