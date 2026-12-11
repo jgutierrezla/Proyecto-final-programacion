@@ -134,14 +134,14 @@ tablero = crear_tablero(filas, columnas)
 
 tablero_minas = colocar_minas(filas, columnas, minas)
 
+mostrar_tablero(tablero, filas, columnas)
+
 # este while True es el bucle principal del juego, donde se muestra el tablero,
 # se lee la casilla seleccionada por el usuario y se verifica si hay una mina o no. 
 # Si hay una mina, se termina el juego y se muestra el tablero final con todas las minas descubiertas "X".
 # Si no hay una mina, se cuenta el número de minas cercanas y se actualiza el tablero con ese número.
 
 while True:
-
-    mostrar_tablero(tablero, filas, columnas)
 
     x, y = leer_casilla(filas, columnas)
 
@@ -170,7 +170,7 @@ while True:
 
         tablero[x][y] = str(numero)
 
-        print("\nTablero actualizado:")
+        
         mostrar_tablero(tablero, filas, columnas)
 
         print("Minas cercanas:", numero)
