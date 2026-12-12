@@ -1,6 +1,7 @@
 # Datos del codigo
 
 import random
+#diccionario para un menu de dificultad
 
 DIFICULTADES = {
     "1": ("Fácil",   8, 10,  10),
@@ -8,8 +9,9 @@ DIFICULTADES = {
     "3": ("Difícil", 20, 24, 99),
 }
 
+# una letra por cada fila 20 (maxima dificultad)
 
-LETRAS = "ABCDEFGHIJKLMNOPQRST" # una letra por cada fila 20 (maxima dificultad)
+LETRAS = "ABCDEFGHIJKLMNOPQRST" 
 
 # Menú de selección de dificultades
 
@@ -17,7 +19,7 @@ def elegir_dificultad():
     print("MENU BUSCAMINAS")
     print("Elige la dificultad:")
     for clave, (dificultad, filas, columnas, minas) in DIFICULTADES.items():
-        print(f"  {clave}. {dificultad} ({filas}x{columnas}, {minas} minas)")
+        print(f"  {clave}. {dificultad} = ({filas} x {columnas}, {minas} minas)")
 
     while True:
         opcion = input("Opción (1-3): ")
@@ -58,6 +60,7 @@ def colocar_minas(filas, columnas, minas):
 
 def mostrar_tablero(tablero, filas, columnas): # numeros de las columnas
     print("    ", end="")
+
     for j in range(columnas):
         print(str(j + 1).ljust(3), end="")
     print()
@@ -89,29 +92,33 @@ def leer_casilla(filas, columnas):
         else:
             print("Casilla no válida, intenta de nuevo.")
 
-    
+
 def contar_minas(tablero, filas, columnas, x, y):
 
     contador = 0
 
     for i in range(x - 1, x + 2):
+
         for j in range(y - 1, y + 2):
 
-            if 0 <= i < filas and 0 <= j < columnas:
+            if 0 <= i < filas and 0 <= j < columnas: 
 
                 if tablero[i][j] == "M":
                     contador += 1
 
     return contador
 
-def descubir_casilla(tablero, tablero_minas, filas, columnas, x, y):
+def descubrir_casilla(tablero, tablero_minas, filas, columnas, x, y):
     if tablero[x][y] != "#":
         return True
-## si encuentra una mina termana juego
-    if tablero_minas[x][y] == "M":
     
+## si encuentra una mina termana juego
+
+    if tablero_minas[x][y] == "M":
         return False
+    
 #contar minas cercanas
+
     numero = contar_minas(tablero_minas, filas, columnas, x, y)
 
     tablero[x][y] = str(numero)
@@ -124,10 +131,12 @@ def descubir_casilla(tablero, tablero_minas, filas, columnas, x, y):
                 if 0 <= i < filas and 0 <= j < columnas:
 
                     if tablero[i][j]=="#":
-                        descubir_casilla(tablero, tablero_minas, filas, columnas, i, j)
+                        descubrir_casilla(tablero, tablero_minas, filas, columnas, i, j)
 
                  
-# va a aparecer el menu de dificultad y el usuario va a elegir una dificultad y se van a crear los tableros
+# va a aparecer el menu de dificultad y el usuario va a elegir una dificultad
+# y se van a crear los tableros
+
 filas, columnas, minas = elegir_dificultad()
 
 tablero = crear_tablero(filas, columnas)
@@ -164,8 +173,7 @@ while True:
 
     else:
 
-
-        descubir_casilla(
+        descubrir_casilla(
         tablero, tablero_minas, filas, columnas, x, y)
 
         numero = contar_minas(
