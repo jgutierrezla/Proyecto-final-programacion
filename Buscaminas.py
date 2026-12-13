@@ -76,17 +76,28 @@ def mostrar_tablero(tablero, filas, columnas): # numeros de las columnas
 
 
 # definicion de leer casilla
+# acepta "A1" para destapar y "B A1" para poner o quitar una bandera
 
 def leer_casilla(filas, columnas):
     while True:
-        casilla = input("seleccione una casilla (ejemplo: A1): ").upper()
+        texto = input("Jugada (ejemplo: A1 = destapar, B A1 = bandera): ").upper().strip()
+
+        accion = "destapar"
+
+        # si empieza con "B " es una bandera y la casilla es lo que sigue (ejemplo: B C4)
+        if texto.startswith("B "):
+            accion = "bandera"
+            casilla = texto[2:].strip()
+        else:
+            casilla = texto
+
         if len(casilla) >= 2 and len(casilla) <= 3 and casilla[0] in LETRAS and casilla[1:].isdigit():
             letra = casilla[0]
             numero = casilla[1:]
             posicion_letra = LETRAS.index(letra)
             posicion_numero = int(numero) - 1
             if posicion_letra < filas and posicion_numero >= 0 and posicion_numero < columnas:
-                return posicion_letra, posicion_numero
+                return accion, posicion_letra, posicion_numero
             else:
                 print("Casilla no válida, intenta de nuevo.")
         else:
@@ -133,57 +144,100 @@ def descubrir_casilla(tablero, tablero_minas, filas, columnas, x, y):
                     if tablero[i][j]=="#":
                         descubrir_casilla(tablero, tablero_minas, filas, columnas, i, j)
 
-                 
-# va a aparecer el menu de dificultad y el usuario va a elegir una dificultad
-# y se van a crear los tableros
 
-filas, columnas, minas = elegir_dificultad()
+# una partida completa: menu, tableros y bucle principal del juego
 
-tablero = crear_tablero(filas, columnas)
+def jugar():
 
-tablero_minas = colocar_minas(filas, columnas, minas)
+    # va a aparecer el menu de dificultad y el usuario va a elegir una dificultad
+    # y se van a crear los tableros
 
-mostrar_tablero(tablero, filas, columnas)
+    filas, columnas, minas = elegir_dificultad()
 
-# este while True es el bucle principal del juego, donde se muestra el tablero,
-# se lee la casilla seleccionada por el usuario y se verifica si hay una mina o no. 
-# Si hay una mina, se termina el juego y se muestra el tablero final con todas las minas descubiertas "X".
-# Si no hay una mina, se cuenta el número de minas cercanas y se actualiza el tablero con ese número.
+    tablero = crear_tablero(filas, columnas)
 
-while True:
+    tablero_minas = colocar_minas(filas, columnas, minas)
 
-    x, y = leer_casilla(filas, columnas)
+    mostrar_tablero(tablero, filas, columnas)
 
-    if tablero_minas[x][y] == "M":
+    # este while True es el bucle principal del juego, donde se lee la jugada del usuario:
+    # - Si es una bandera ("B C4"), se pone o se quita la bandera "B" en esa casilla.
+    # - Si es destapar ("C4") y hay una mina, se termina el juego y se muestra el tablero final
+    #   con todas las minas descubiertas "X".
+    # - Si es destapar y no hay una mina, se cuenta el número de minas cercanas
+    #   y se actualiza el tablero con ese número.
 
-        print("¡BOOM! Encontraste una mina.")
+    while True:
 
-        for i in range(filas):
+        accion, x, y = leer_casilla(filas, columnas)
 
-            for j in range(columnas):
+        if accion == "bandera":
 
-                if tablero_minas[i][j] == "M":
-                    tablero[i][j] = "X"
+            if tablero[x][y] == "#":
+                tablero[x][y] = "B"
+
+            elif tablero[x][y] == "B":
+                tablero[x][y] = "#"
+
+            else:
+                print("Esa casilla ya está destapada, no se le puede poner bandera.")
+
+            mostrar_tablero(tablero, filas, columnas)
+
+        elif tablero[x][y] == "B":
+
+            print("Esa casilla tiene bandera. Quítala primero con: B", LETRAS[x] + str(y + 1))
+
+        elif tablero_minas[x][y] == "M":
+
+            print("¡BOOM! Encontraste una mina.")
+
+            for i in range(filas):
+
+                for j in range(columnas):
+
+                    if tablero_minas[i][j] == "M":
+                        tablero[i][j] = "X"
+
+            print("\nTablero final:")
+            mostrar_tablero(tablero, filas, columnas)
+
+            break
+
+        else:
+
+            descubrir_casilla(
+            tablero, tablero_minas, filas, columnas, x, y)
+
+            numero = contar_minas(
+                tablero_minas, filas, columnas, x, y
+            )
+
+            tablero[x][y] = str(numero)
+
+            mostrar_tablero(tablero, filas, columnas)
+
+            print("Minas cercanas:", numero)
 
 
-        print("\nTablero final:")
-        mostrar_tablero(tablero, filas, columnas)
+# pregunta si quiere volver a jugar (True) o cerrar el programa (False)
 
-        break
+def preguntar_volver_a_jugar():
+    while True:
+        respuesta = input("¿Volver a jugar? (s = sí, n = cerrar el programa): ").lower().strip()
+        if respuesta == "s":
+            return True
+        if respuesta == "n":
+            return False
+        print("Respuesta no válida, escribe s o n.")
 
-    else:
 
-        descubrir_casilla(
-        tablero, tablero_minas, filas, columnas, x, y)
+# Programa principal
 
-        numero = contar_minas(
-            tablero_minas, filas, columnas, x, y
-        )
+volver = True
 
-        tablero[x][y] = str(numero)
+while volver:
+    jugar()
+    volver = preguntar_volver_a_jugar()
 
-        
-        mostrar_tablero(tablero, filas, columnas)
-
-        print("Minas cercanas:", numero)
-
+print("¡Hasta luego!")
