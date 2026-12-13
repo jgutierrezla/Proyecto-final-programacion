@@ -13,6 +13,10 @@ DIFICULTADES = {
 
 LETRAS = "ABCDEFGHIJKLMNOPQRST" 
 
+# puntos que da cada casilla destapada
+
+PUNTOS_POR_CASILLA = 10
+
 # Menú de selección de dificultades
 
 def elegir_dificultad():
@@ -29,7 +33,7 @@ def elegir_dificultad():
         print("Opción no válida, intenta de nuevo.")
 
 
-# Definiciones del juego (tablero, minas, musica, aletoriedad)
+# Definiciones del juego (tablero, minas, musica, aletoriedad, etc)
 
 # Definición del tablero
 
@@ -145,6 +149,22 @@ def descubrir_casilla(tablero, tablero_minas, filas, columnas, x, y):
                         descubrir_casilla(tablero, tablero_minas, filas, columnas, i, j)
 
 
+# cuenta las casillas destapadas y calcula los puntos (10 por cada una)
+# una casilla destapada es la que muestra un numero (las tapadas son "#" y las banderas "B")
+
+def contar_destapadas(tablero, filas, columnas):
+    destapadas = 0
+
+    for i in range(filas):
+        for j in range(columnas):
+            if tablero[i][j].isdigit():
+                destapadas += 1
+
+    puntos = destapadas * PUNTOS_POR_CASILLA
+
+    return destapadas, puntos
+
+
 # una partida completa: menu, tableros y bucle principal del juego
 
 def jugar():
@@ -202,6 +222,10 @@ def jugar():
             print("\nTablero final:")
             mostrar_tablero(tablero, filas, columnas)
 
+            destapadas, puntos = contar_destapadas(tablero, filas, columnas)
+            print("Casillas destapadas:", destapadas)
+            print("Puntos finales:", puntos)
+
             break
 
         else:
@@ -218,6 +242,31 @@ def jugar():
             mostrar_tablero(tablero, filas, columnas)
 
             print("Minas cercanas:", numero)
+
+            destapadas, puntos = contar_destapadas(tablero, filas, columnas)
+
+            print("Casillas destapadas:", destapadas, "| Puntos:", puntos)
+
+            # condicion de victoria: se ganan cuando estan destapadas todas las casillas
+            # que no tienen mina (total de casillas - minas)
+
+            if destapadas == filas * columnas - minas:
+
+                print("¡GANASTE! Destapaste todas las casillas sin mina.")
+
+                for i in range(filas):
+
+                    for j in range(columnas):
+
+                        if tablero_minas[i][j] == "M":
+                            tablero[i][j] = "X"
+
+                print("\nTablero final:")
+                mostrar_tablero(tablero, filas, columnas)
+
+                print("Puntos finales:", puntos)
+
+                break
 
 
 # pregunta si quiere volver a jugar (True) o cerrar el programa (False)
@@ -239,5 +288,3 @@ volver = True
 while volver:
     jugar()
     volver = preguntar_volver_a_jugar()
-
-print("¡Hasta luego!")
