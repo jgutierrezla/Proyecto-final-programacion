@@ -1,7 +1,40 @@
 # Datos del codigo
 
+
 import random
+import os
 import pandas as pd
+
+# Sonido: si pygame no está instalado o falla el audio, el juego funciona igual sin sonido
+try:
+    import pygame
+    pygame.mixer.init()   # enciende el audio
+    SONIDO = True
+except Exception:
+    SONIDO = False
+
+# carpeta donde está este archivo (ahí deben estar fondo.mp3, victoria.mp3 y derrota.mp3)
+carpeta = os.path.dirname(os.path.abspath(__file__))
+
+# volumen de la música: de 0.0 (mudo) a 1.0 (máximo)
+VOLUMEN = 0.3
+
+# carga un mp3 de la carpeta y lo reproduce en bucle
+def reproducir(nombre):
+    if not SONIDO:
+        return
+    try:
+        pygame.mixer.music.load(os.path.join(carpeta, nombre))
+        pygame.mixer.music.set_volume(VOLUMEN)
+        pygame.mixer.music.play(-1)
+    except Exception:
+        print(f"(No se pudo reproducir {nombre})")
+
+# detiene cualquier sonido que esté sonando
+def detener_sonido():
+    if SONIDO:
+        pygame.mixer.music.stop()
+
 #diccionario para un menu de dificultad
 
 DIFICULTADES = {
@@ -75,7 +108,7 @@ def crear_tablero(filas, columnas): #crea el tablero
 
     return tablero
 
-def colocar_minas(filas, columnas, minas):
+def colocar_minas(filas, columnas, minas, seguro_x, seguro_y):
     tablero_minas = crear_tablero(filas, columnas)
     contador = 0
 
@@ -83,6 +116,10 @@ def colocar_minas(filas, columnas, minas):
 
         x = random.randint(0, filas - 1)
         y = random.randint(0, columnas - 1)
+
+        # no se ponen minas en la primera casilla elegida ni en las de alrededor
+        if abs(x - seguro_x) <= 1 and abs(y - seguro_y) <= 1:
+            continue
 
         if tablero_minas[x][y] != "M":
             tablero_minas[x][y] = "M"
@@ -202,11 +239,14 @@ def jugar():
     # va a aparecer el menu de dificultad y el usuario va a elegir una dificultad
     # y se van a crear los tableros
 
+    reproducir("fondo.mp3")   # música de fondo (en bucle) mientras se juega
+
     filas, columnas, minas = elegir_dificultad()
 
     tablero = crear_tablero(filas, columnas)
 
-    tablero_minas = colocar_minas(filas, columnas, minas)
+    # las minas se colocan después de la primera jugada, para que esa casilla sea segura
+    tablero_minas = None
 
     mostrar_tablero(tablero, filas, columnas)
 
@@ -220,6 +260,10 @@ def jugar():
     while True:
 
         accion, x, y = leer_casilla(filas, columnas)
+
+        # primera vez que se destapa una casilla: ahora sí se colocan las minas, lejos de ella
+        if accion == "destapar" and tablero_minas is None and tablero[x][y] == "#":
+            tablero_minas = colocar_minas(filas, columnas, minas, x, y)
 
         if accion == "bandera":
 
@@ -238,7 +282,7 @@ def jugar():
 
             print("Esa casilla tiene bandera. Quítala primero con: B", LETRAS[x] + str(y + 1))
 
-        elif tablero_minas[x][y] == "M":
+        elif tablero_minas is not None and tablero_minas[x][y] == "M":
 
             print("¡BOOM! Encontraste una mina.")
 
@@ -255,6 +299,8 @@ def jugar():
             destapadas, puntos = contar_destapadas(tablero, filas, columnas)
             print("Casillas destapadas:", destapadas)
             print("Puntos finales:", puntos)
+
+            reproducir("derrota.mp3")   # suena el sonido de derrota
 
             break
         else:
@@ -295,6 +341,8 @@ def jugar():
 
                 print("Puntos finales:", puntos)
 
+                reproducir("victoria.mp3")   # suena el sonido de victoria
+
                 break
             
     guardar(nombre, puntos)
@@ -324,3 +372,5 @@ volver = True
 while volver:
     jugar()
     volver = preguntar_volver_a_jugar()
+
+detener_sonido()   # corta el sonido antes de cerrar el programa
