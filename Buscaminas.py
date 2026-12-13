@@ -1,6 +1,7 @@
 # Datos del codigo
 
 import random
+import pandas as pd
 #diccionario para un menu de dificultad
 
 DIFICULTADES = {
@@ -16,6 +17,33 @@ LETRAS = "ABCDEFGHIJKLMNOPQRST"
 # puntos que da cada casilla destapada
 
 PUNTOS_POR_CASILLA = 10
+
+# Sistema de registro de puntajes
+
+def guardar(nombre, puntaje):
+    try:
+        tabla = pd.read_csv("puntajes.csv")
+    except FileNotFoundError:
+        tabla = pd.DataFrame(columns=["Nombre", "Puntaje"])
+
+    tabla.loc[len(tabla)] = [nombre, puntaje]
+
+    tabla.to_csv("puntajes.csv", index=False)
+
+
+def mostrar():
+    try:
+        tabla = pd.read_csv("puntajes.csv")
+
+        tabla = tabla.sort_values(
+            "Puntaje", ascending=False
+        )
+
+        print("\n===== MEJORES 10 JUGADORES =====")
+        print(tabla.head(10).to_string(index=False))
+
+    except FileNotFoundError:
+        print("Aún no hay partidas registradas.")
 
 # Menú de selección de dificultades
 
@@ -169,6 +197,8 @@ def contar_destapadas(tablero, filas, columnas):
 
 def jugar():
 
+    nombre = input("Ingresa tu nombre: ").strip()
+
     # va a aparecer el menu de dificultad y el usuario va a elegir una dificultad
     # y se van a crear los tableros
 
@@ -227,7 +257,6 @@ def jugar():
             print("Puntos finales:", puntos)
 
             break
-
         else:
 
             descubrir_casilla(
@@ -267,6 +296,13 @@ def jugar():
                 print("Puntos finales:", puntos)
 
                 break
+            
+    guardar(nombre, puntos)
+
+    print("\n¡Tu resultado ha sido guardado!")
+
+    mostrar()
+
 
 
 # pregunta si quiere volver a jugar (True) o cerrar el programa (False)
