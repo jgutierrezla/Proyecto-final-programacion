@@ -105,7 +105,7 @@ def elegir_dificultad():
     print("MENU BUSCAMINAS")
     print("Elige la dificultad:")
     for clave, (dificultad, filas, columnas, minas) in DIFICULTADES.items():
-        print(f"  {clave}. {dificultad} = ({filas} x {columnas}, {minas} minas)")
+        print(f"  {clave}. {dificultad} = ( {filas} x {columnas}, {minas} minas )")
 
     while True:
         opcion = input("Opción (1-3): ")
@@ -170,7 +170,7 @@ def mostrar_tablero(tablero, filas, columnas): # numeros de las columnas
 
 def leer_casilla(filas, columnas):
     while True:
-        texto = input("Jugada (ejemplo: A1 = destapar, B A1 = bandera): ").upper().strip()
+        texto = input(" Jugada ( ejemplo: A1 = destapar, B A1 = bandera ): ").upper().strip()
 
         accion = "destapar"
 
