@@ -54,30 +54,51 @@ PUNTOS_POR_CASILLA = 10
 # Sistema de registro de puntajes
 
 def guardar(nombre, puntaje):
+
+    # Define la ruta del archivo CSV en la carpeta del juego
+    archivo_puntajes = os.path.join(carpeta, "puntajes.csv")
+
+    # Muestra información para verificar los datos recibidos y la ubicación del archivo
+    print("Nombre recibido:", repr(nombre))
+    print("Puntaje recibido:", repr(puntaje))
+    print("Archivo CSV:", os.path.abspath(archivo_puntajes))
+    print("Carpeta del juego:", carpeta)
+
+    # Intenta leer los puntajes existentes
     try:
-        tabla = pd.read_csv("puntajes.csv")
+        tabla = pd.read_csv(archivo_puntajes)
+
+    # Si el archivo no existe, crea una tabla vacía
     except FileNotFoundError:
         tabla = pd.DataFrame(columns=["Nombre", "Puntaje"])
 
+    # Agrega el nombre y el puntaje del jugador a la tabla
     tabla.loc[len(tabla)] = [nombre, puntaje]
 
-    tabla.to_csv("puntajes.csv", index=False)
-
+    # Guarda la tabla actualizada en el archivo CSV
+    tabla.to_csv(archivo_puntajes, index=False)
 
 def mostrar():
-    try:
-        tabla = pd.read_csv("puntajes.csv")
 
+    # Define la ruta del archivo CSV en la carpeta del juego
+    archivo_puntajes = os.path.join(carpeta, "puntajes.csv")
+
+    # Intenta leer los puntajes registrados
+    try:
+        tabla = pd.read_csv(archivo_puntajes)
+
+        # Ordena los jugadores de mayor a menor puntaje
         tabla = tabla.sort_values(
             "Puntaje", ascending=False
         )
 
+        # Muestra los 10 mejores resultados
         print("\n===== MEJORES 10 JUGADORES =====")
         print(tabla.head(10).to_string(index=False))
 
+    # Informa si todavía no existen partidas registradas
     except FileNotFoundError:
         print("Aún no hay partidas registradas.")
-
 # Menú de selección de dificultades
 
 def elegir_dificultad():
