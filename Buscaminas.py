@@ -1,6 +1,9 @@
 # Datos del codigo
 
-import random, os
+
+import random
+import os
+import pandas as pd
 
 # Sonido: si pygame no está instalado o falla el audio, el juego funciona igual sin sonido
 try:
@@ -13,16 +16,16 @@ except Exception:
 # carpeta donde está este archivo (ahí deben estar fondo.mp3, victoria.mp3 y derrota.mp3)
 carpeta = os.path.dirname(os.path.abspath(__file__))
 
-# volumen de la música: de 0.0 (mudo) a 1.0 (máximo). Cámbialo aquí para subir o bajar el sonido
+# volumen de la música: de 0.0 (mudo) a 1.0 (máximo)
 VOLUMEN = 0.3
 
-# carga un mp3 de la carpeta y lo reproduce en bucle (-1) para que nunca quede en silencio
+# carga un mp3 de la carpeta y lo reproduce en bucle
 def reproducir(nombre):
     if not SONIDO:
         return
     try:
         pygame.mixer.music.load(os.path.join(carpeta, nombre))
-        pygame.mixer.music.set_volume(VOLUMEN)   # aplica el volumen elegido
+        pygame.mixer.music.set_volume(VOLUMEN)
         pygame.mixer.music.play(-1)
     except Exception:
         print(f"(No se pudo reproducir {nombre})")
@@ -47,6 +50,33 @@ LETRAS = "ABCDEFGHIJKLMNOPQRST"
 # puntos que da cada casilla destapada
 
 PUNTOS_POR_CASILLA = 10
+
+# Sistema de registro de puntajes
+
+def guardar(nombre, puntaje):
+    try:
+        tabla = pd.read_csv("puntajes.csv")
+    except FileNotFoundError:
+        tabla = pd.DataFrame(columns=["Nombre", "Puntaje"])
+
+    tabla.loc[len(tabla)] = [nombre, puntaje]
+
+    tabla.to_csv("puntajes.csv", index=False)
+
+
+def mostrar():
+    try:
+        tabla = pd.read_csv("puntajes.csv")
+
+        tabla = tabla.sort_values(
+            "Puntaje", ascending=False
+        )
+
+        print("\n===== MEJORES 10 JUGADORES =====")
+        print(tabla.head(10).to_string(index=False))
+
+    except FileNotFoundError:
+        print("Aún no hay partidas registradas.")
 
 # Menú de selección de dificultades
 
@@ -204,6 +234,8 @@ def contar_destapadas(tablero, filas, columnas):
 
 def jugar():
 
+    nombre = input("Ingresa tu nombre: ").strip()
+
     # va a aparecer el menu de dificultad y el usuario va a elegir una dificultad
     # y se van a crear los tableros
 
@@ -250,7 +282,7 @@ def jugar():
 
             print("Esa casilla tiene bandera. Quítala primero con: B", LETRAS[x] + str(y + 1))
 
-        elif tablero_minas[x][y] == "M":
+        elif tablero_minas is not None and tablero_minas[x][y] == "M":
 
             print("¡BOOM! Encontraste una mina.")
 
@@ -271,7 +303,6 @@ def jugar():
             reproducir("derrota.mp3")   # suena el sonido de derrota
 
             break
-
         else:
 
             descubrir_casilla(
@@ -313,6 +344,13 @@ def jugar():
                 reproducir("victoria.mp3")   # suena el sonido de victoria
 
                 break
+            
+    guardar(nombre, puntos)
+
+    print("\n¡Tu resultado ha sido guardado!")
+
+    mostrar()
+
 
 
 # pregunta si quiere volver a jugar (True) o cerrar el programa (False)
